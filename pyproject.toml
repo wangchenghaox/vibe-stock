@@ -1,0 +1,35 @@
+[project]
+name = "stocks"
+version = "0.1.0"
+description = "A股智能投资助手 — 每日定时分析，输出可执行交易建议"
+requires-python = ">=3.13"
+dependencies = [
+    "akshare>=1.12.0",
+    "pandas>=2.0.0",
+    "numpy>=1.26.0",
+    "pandas-ta>=0.3.14b0",
+    "lightgbm>=4.0.0",
+    "scikit-learn>=1.4.0",
+    "anthropic>=0.40.0",
+    "openai>=1.0.0",
+    "jinja2>=3.1.0",
+    "schedule>=1.2.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "pyarrow>=14.0.0",
+    "tqdm>=4.66.0",
+    "pyyaml>=6.0",
+    "baostock>=0.8.9",
+    "xgboost>=3.2.0",
+    "efinance>=0.5.5.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ipython>=8.0.0",
+]
+
+[tool.uv]
+# 脚本项目，不作为 Python 包安装
+package = false

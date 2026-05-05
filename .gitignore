@@ -1,0 +1,34 @@
+# 环境
+.env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# macOS
+.DS_Store
+
+# 数据（代码保留，数据排除）
+data/db/
+data/features/
+!data/__init__.py
+!data/cache.py
+!data/cache.py.new
+!data/fetcher.py
+!data/fetcher_baostock.py
+!data/multi_source.py
+!data/universe.py
+
+# 报告和日志
+reports/
+logs/
+
+# 模型文件
+scoring/models/*.pkl
+scoring/models/*.txt
+scoring/models/*.json

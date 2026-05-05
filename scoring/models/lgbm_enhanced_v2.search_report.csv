@@ -1,0 +1,2 @@
+rank,auc,iteration,num_leaves,learning_rate,feature_fraction,bagging_fraction,bagging_freq
+1,0.7026849409797397,164,15,0.05,1.0,1.0,5

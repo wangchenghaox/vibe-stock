@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv:*)",
+      "Bash(brew:*)",
+      "Bash(curl:*)",
+      "Bash(export:*)",
+      "Bash(xargs ls:*)",
+      "Bash(python:*)",
+      "Bash(ls:*)",
+      "Bash(echo:*)",
+      "Bash(lsof:*)",
+      "Bash(NO_PROXY=\"*\" no_proxy=\"*\" uv run:*)",
+      "Bash(http_proxy=\"\" https_proxy=\"\" HTTP_PROXY=\"\" HTTPS_PROXY=\"\" uv run:*)",
+      "Bash(xargs cat:*)",
+      "Bash(wc:*)",
+      "Bash(sqlite3:*)",
+      "Bash(uv run:*)",
+      "Bash(/tmp/optimization_summary.md:*)",
+      "Bash(pip install:*)",
+      "Bash(chmod +x:*)",
+      "Bash(source:*)",
+      "Bash(.venv/bin/python:*)",
+      "WebSearch",
+      "Bash(grep:*)"
+    ]
+  }
+}

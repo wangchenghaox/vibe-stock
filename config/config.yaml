@@ -1,0 +1,238 @@
+# ============================================================
+# A股智能投资助手 — 全局配置
+# ============================================================
+
+# ----------------------------
+# 组合管理配置
+# ----------------------------
+portfolio:
+  target_positions: 9       # 目标持仓数量（增加分散度）
+  max_positions: 14         # 最大同时持仓数
+  min_cash_reserve_pct: 0.10  # 最少保留10%现金
+  bear_utilization: 0.00    # 熊市资金使用率（0=空仓，>0=建仓）
+
+# ----------------------------
+# 资金配置
+# ----------------------------
+capital:
+  total: 200000             # 总资金（元）
+  max_position_pct: 0.20   # 单股最大仓位占比（20%，允许更集中持仓）
+  max_utilization: 0.70     # 最大资金使用率（70%，保留30%现金）
+  min_order_value: 500      # 最小下单金额
+  stop_loss_pct: -0.08
+  take_profit_pct: 0.15
+  trailing_stop_pct: 0.12
+  trailing_stop_min_profit: 0.05  # 跟踪止损激活条件：至少浮盈5%
+  account_stop_loss: -0.15  # 账户级止损 -15%
+  account_drawdown_alert: -0.10  # 回撤预警 -10%
+  score_tiers:
+    high:   { min_score: 8.0, position_pct: 0.20 }
+    medium: { min_score: 5.0, position_pct: 0.10 }
+    low:    { min_score: 3.0, position_pct: 0.05 }
+
+# ----------------------------
+# LLM 配置
+# ----------------------------
+llm:
+  provider: kimi # claude | kimi | glm | deepseek
+  # 各 provider 的 API key 从 .env 文件读取
+  claude:
+    model: claude-sonnet-4-6
+  kimi:
+    model: moonshot-v1-8k
+    base_url: https://api.moonshot.cn/v1
+  glm:
+    model: glm-4-flash
+    base_url: https://open.bigmodel.cn/api/paas/v4
+  deepseek:
+    model: deepseek-chat
+    base_url: https://api.deepseek.com/v1
+
+# ----------------------------
+# 全市场过滤参数
+# ----------------------------
+universe:
+  min_list_days: 365              # 上市最少天数（1年，过滤新股）
+  min_avg_volume_10d: 50000000    # 10日均成交额下限（5000万，提高流动性）
+  min_market_cap: 2000000000      # 最小市值（20亿，过滤小盘股）
+  max_pe_ratio: 100               # 最大PE（过滤高估值）
+  min_price: 3.0                  # 最小股价（过滤低价/低质股）
+  exclude_st: true                # 排除ST
+  exclude_suspended: true         # 排除停牌
+  max_loss_years: 0               # 不允许亏损（只选盈利股）
+
+# ----------------------------
+# 技术指标参数
+# ----------------------------
+technical:
+  ma_short: 5
+  ma_mid: 20
+  ma_long: 60
+  ma_trend: 120
+  rsi_period: 14
+  rsi_oversold: 30
+  rsi_overbought: 70
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bb_period: 20
+  bb_std: 2
+  volume_ma: 20
+
+# ----------------------------
+# 特征注册配置
+# ----------------------------
+features:
+  # 启用的特征类别（按顺序计算并合并）
+  categories:
+    - technical
+    - fundamental
+    - defensive
+    - market
+
+  # LGBM 模型输入特征列（顺序必须与训练时一致）
+  lgbm_columns:
+    - close_vs_ma5
+    - close_vs_ma20
+    - close_vs_ma60
+    - close_vs_ma120
+    - ma_bull_count
+    - golden_cross
+    - death_cross
+    - rsi
+    - macd_hist
+    - bb_position
+    - volume_ratio
+    - volume_surge
+    - price_volume_signal
+    - mom_5d
+    - mom_10d
+    - mom_20d
+    - mom_60d
+    - volatility_20d
+    - turnover
+    - pe_score
+    - pb_score
+    - roe_score
+    - growth_score
+    - macd_golden
+    - downside_acceleration
+    - volatility_spike
+    - peg_score
+    - pe_industry_rank
+
+# ----------------------------
+# 评分器配置
+# ----------------------------
+scoring:
+  # rule | lgbm | ensemble
+  mode: ensemble
+  ensemble_weights:
+    rule: 0.35
+    lgbm: 0.65
+    quality: 0.00
+  top_n: 20                 # 每日最多推荐标的数
+  min_score_to_show: 2.5    # 低于此分数不展示（提高门槛，减少低质量交易）
+
+  # RuleBasedScorer 评分维度配置
+  # 修改权重或启用/禁用维度，无需改代码
+  rule_dimensions:
+    trend:
+      enabled: true
+      weight: 0.35
+    momentum:
+      enabled: true
+      weight: 0.20
+    oscillator:
+      enabled: true
+      weight: 0.10
+    volume_price:
+      enabled: true
+      weight: 0.15
+    fundamental:
+      enabled: true
+      weight: 0.05
+      indicators:
+        pe_score:   { enabled: true, weight: 2.0 }
+        pb_score:   { enabled: true, weight: 1.5 }
+        roe_score:  { enabled: true, weight: 2.0 }
+        growth_score: { enabled: true, weight: 1.5 }
+
+  # QualityScorer 评分维度配置
+  quality_dimensions:
+    profitability:
+      enabled: true
+      weight: 0.40
+      indicators:
+        roe_score:    { enabled: true, weight: 1.0 }
+        growth_score: { enabled: true, weight: 0.8 }
+    valuation:
+      enabled: true
+      weight: 0.35
+      indicators:
+        pe_score:          { enabled: true, weight: 1.0 }
+        pb_score:          { enabled: true, weight: 0.8 }
+        peg_score:         { enabled: true, weight: 1.2 }
+        pe_industry_rank:  { enabled: true, weight: 1.5, invert: true }
+    quality_scale:
+      enabled: true
+      weight: 0.25
+      indicators:
+        market_cap: { enabled: true, weight: 1.0 }
+
+# ----------------------------
+# 回测配置
+# ----------------------------
+backtest:
+  commission_rate: 0.0003   # 手续费率（双边）
+  stamp_duty: 0.001         # 印花税（卖出）
+  slippage: 0.002           # 滑点估算
+  benchmark: sh000300       # 基准指数（沪深300）
+
+# ----------------------------
+# 数据缓存
+# ----------------------------
+data:
+  db_path: data/db/stocks.db
+  history_years: 3          # 缓存历史数据年数
+  update_hour: 17           # 每日数据更新时间（17:00）
+
+# ----------------------------
+# 模型训练配置
+# ----------------------------
+training:
+  # LightGBM 超参数搜索空间（列表形式表示候选值）
+  param_space:
+    num_leaves: [15]
+    learning_rate: [0.05]
+    feature_fraction: [1.0]
+    bagging_fraction: [1.0]
+    bagging_freq: [5]
+
+  # 搜索策略: grid | random
+  search_strategy: grid
+
+  # 随机搜索时的采样次数
+  random_search_trials: 30
+
+  # 固定参数（不参与搜索，直接写入模型配置）
+  fixed_params:
+    objective: binary
+    metric: auc
+    verbose: -1
+    n_jobs: -1
+
+  # 训练控制参数
+  num_boost_round: 500
+  early_stopping_rounds: 30
+  log_evaluation_period: 0  # 0=不打印每轮日志（搜索时减少噪音）
+
+  # 数据采样频率（每 N 个交易日取一个训练样本）
+  sample_freq: 5
+
+# ----------------------------
+# 报告输出
+# ----------------------------
+report:
+  output_dir: reports/daily
+  backtest_dir: reports/backtest
